@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Milin's Thai Diary · 泰语学习知识库</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --mint: #E5EDCB; --soft-green: #BFDDB5; --cream-yellow: #FBF0B5; --light-yellow: #FBE9A0;
+      --cream-white: #FFFBD3; --pink: #F9C9D8; --blue: #D2E7F7; --bg: #FDFCF7; --card-bg: #FFFFFF;
+      --text: #2E3A2E; --text-soft: #5F6B5F; --text-muted: #8A968A; --border: #E8EDE0;
+      --shadow: 0 2px 12px rgba(0,0,0,0.04); --shadow-md: 0 4px 20px rgba(0,0,0,0.06);
+      --radius: 16px; --radius-sm: 12px; --nav-height: 64px; --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { font-family:'Inter','Noto Sans Thai',-apple-system,BlinkMacSystemFont,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:calc(var(--nav-height) + var(--safe-bottom) + 16px); -webkit-font-smoothing:antialiased; overscroll-behavior-y:none; }
+    .top-bar { position:sticky; top:0; z-index:100; background:rgba(253,252,247,0.92); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); padding:12px 16px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); }
+    .brand { font-size:1.15rem; font-weight:700; color:var(--text); letter-spacing:-0.01em; }
+    .brand-sub { font-size:0.65rem; color:var(--text-muted); font-weight:400; letter-spacing:0.3px; display:block; margin-top:1px; }
+    .auth-btn { background:var(--mint); border:none; border-radius:20px; padding:8px 14px; font-size:0.78rem; font-weight:600; color:var(--text); cursor:pointer; display:flex; align-items:center; gap:6px; transition:all 0.2s; font-family:inherit; }
+    .auth-btn:active { transform:scale(0.96); } .auth-btn.signed-in { background:var(--soft-green); }
+    .main-content { padding:16px; max-width:720px; margin:0 auto; }
+    .view { display:none; } .view.active { display:block; animation:fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+    .card { background:var(--card-bg); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); border:1px solid var(--border); margin-bottom:12px; }
+    .card-mint { background:var(--mint); border-color:transparent; } .card-yellow { background:var(--cream-yellow); border-color:transparent; }
+    .card-pink { background:var(--pink); border-color:transparent; } .card-blue { background:var(--blue); border-color:transparent; }
+    .card-green { background:var(--soft-green); border-color:transparent; }
+    .daily-word { text-align:center; padding:24px 16px; }
+    .daily-word .thai { font-size:2rem; font-weight:600; color:var(--text); margin-bottom:6px; line-height:1.3; }
+    .daily-word .meaning { font-size:1rem; color:var(--text-soft); margin-bottom:4px; }
+    .daily-word .example { font-size:0.85rem; color:var(--text-muted); margin-top:8px; line-height:1.5; }
+    .daily-refresh { background:rgba(255,255,255,0.7); border:none; border-radius:20px; padding:8px 16px; font-size:0.8rem; color:var(--text-soft); cursor:pointer; margin-top:12px; font-family:inherit; font-weight:500; transition:all 0.2s; }
+    .daily-refresh:active { transform:scale(0.95); background:rgba(255,255,255,0.9); }
+    .category-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+    .category-item { padding:14px 12px; border-radius:var(--radius-sm); text-align:center; font-size:0.88rem; font-weight:600; color:var(--text); cursor:pointer; transition:all 0.2s; border:none; font-family:inherit; line-height:1.4; }
+    .category-item:active { transform:scale(0.96); }
+    .category-item .count { display:block; font-size:0.7rem; font-weight:400; color:var(--text-muted); margin-top:2px; }
+    .entry-item { background:var(--card-bg); border-radius:var(--radius-sm); padding:14px 16px; margin-bottom:8px; box-shadow:var(--shadow); border:1px solid var(--border); cursor:pointer; transition:all 0.2s; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .entry-item:active { transform:scale(0.98); background:#FAFBF7; }
+    .entry-item .thai-text { font-size:1.05rem; font-weight:600; color:var(--text); line-height:1.4; }
+    .entry-item .meaning-text { font-size:0.82rem; color:var(--text-soft); margin-top:2px; }
+    .entry-item .meta { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+    .fav-star { font-size:1.1rem; cursor:pointer; background:none; border:none; padding:4px; color:var(--text-muted); }
+    .fav-star.active { color:#E8A87C; }
+    .bottom-nav { position:fixed; bottom:0; left:0; right:0; height:calc(var(--nav-height) + var(--safe-bottom)); padding-bottom:var(--safe-bottom); background:rgba(253,252,247,0.95); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-around; z-index:100; }
+    .nav-item { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; background:none; border:none; padding:6px 0; cursor:pointer; color:var(--text-muted); font-family:inherit; font-size:0.62rem; font-weight:500; transition:all 0.2s; -webkit-tap-highlight-color:transparent; }
+    .nav-item .nav-icon { font-size:1.3rem; line-height:1; }
+    .nav-item.active { color:var(--text); font-weight:600; } .nav-item:active { transform:scale(0.92); }
+    .search-bar { display:flex; gap:8px; margin-bottom:12px; }
+    .search-input { flex:1; padding:12px 16px; border-radius:24px; border:1px solid var(--border); background:var(--card-bg); font-size:0.92rem; font-family:inherit; color:var(--text); outline:none; transition:border-color 0.2s; }
+    .search-input:focus { border-color:var(--soft-green); } .search-input::placeholder { color:var(--text-muted); }
+    .search-btn { background:var(--mint); border:none; border-radius:24px; padding:0 18px; font-size:0.85rem; font-weight:600; color:var(--text); cursor:pointer; font-family:inherit; transition:all 0.2s; }
+    .search-btn:active { transform:scale(0.95); }
+    .filter-chips { display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; margin-bottom:8px; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+    .filter-chips::-webkit-scrollbar { display:none; }
+    .chip { flex-shrink:0; padding:7px 14px; border-radius:20px; border:1px solid var(--border); background:var(--card-bg); font-size:0.78rem; font-weight:500; color:var(--text-soft); cursor:pointer; transition:all 0.2s; font-family:inherit; white-space:nowrap; }
+    .chip.active { background:var(--mint); border-color:var(--soft-green); color:var(--text); font-weight:600; }
+    .chip:active { transform:scale(0.95); }
+    .form-group { margin-bottom:14px; }
+    .form-label { display:block; font-size:0.8rem; font-weight:600; color:var(--text-soft); margin-bottom:5px; }
+    .form-input,.form-textarea,.form-select { width:100%; padding:12px 14px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--card-bg); font-size:0.92rem; font-family:inherit; color:var(--text); outline:none; transition:border-color 0.2s; -webkit-appearance:none; }
+    .form-input:focus,.form-textarea:focus,.form-select:focus { border-color:var(--soft-green); }
+    .form-textarea { min-height:80px; resize:vertical; line-height:1.5; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .btn { padding:12px 20px; border-radius:24px; border:none; font-size:0.9rem; font-weight:600; cursor:pointer; font-family:inherit; transition:all 0.2s; display:inline-flex; align-items:center; justify-content:center; gap:6px; -webkit-tap-highlight-color:transparent; }
+    .btn:active { transform:scale(0.96); }
+    .btn-primary { background:var(--soft-green); color:var(--text); }
+    .btn-secondary { background:var(--cream-yellow); color:var(--text); }
+    .btn-danger { background:#F5D5D5; color:#8B3A3A; }
+    .btn-ghost { background:transparent; border:1px solid var(--border); color:var(--text-soft); }
+    .btn-full { width:100%; } .btn-sm { padding:8px 14px; font-size:0.78rem; }
+    .detail-section { margin-bottom:18px; }
+    .detail-section-title { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:var(--text-muted); margin-bottom:6px; }
+    .detail-thai { font-size:1.8rem; font-weight:600; line-height:1.3; margin-bottom:4px; }
+    .detail-meaning { font-size:1.05rem; color:var(--text-soft); line-height:1.5; }
+    .detail-example { background:var(--cream-white); border-radius:var(--radius-sm); padding:12px 14px; margin-top:8px; font-size:0.9rem; line-height:1.6; }
+    .detail-example .thai-ex { font-weight:500; color:var(--text); }
+    .detail-example .zh-ex { color:var(--text-soft); font-size:0.85rem; margin-top:4px; }
+    .tag-list { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+    .tag { background:var(--mint); padding:4px 12px; border-radius:16px; font-size:0.75rem; font-weight:500; color:var(--text-soft); }
+    .ai-group { border:1px solid var(--border); border-radius:var(--radius-sm); margin-bottom:8px; overflow:hidden; }
+    .ai-group-header { padding:12px 14px; background:var(--cream-white); font-size:0.85rem; font-weight:600; color:var(--text); cursor:pointer; display:flex; justify-content:space-between; align-items:center; border:none; width:100%; font-family:inherit; text-align:left; }
+    .ai-group-header:active { background:var(--cream-yellow); }
+    .ai-group-body { display:none; padding:10px 14px; background:var(--card-bg); }
+    .ai-group-body.open { display:block; }
+    .ai-word-item { display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
+    .ai-word-item:last-child { border-bottom:none; }
+    .ai-check { width:20px; height:20px; border-radius:6px; border:2px solid var(--border); background:var(--card-bg); cursor:pointer; flex-shrink:0; margin-top:2px; display:flex; align-items:center; justify-content:center; font-size:0.7rem; color:transparent; transition:all 0.15s; }
+    .ai-check.checked { background:var(--soft-green); border-color:var(--soft-green); color:var(--text); }
+    .ai-word-info { flex:1; }
+    .ai-word-info .ai-thai { font-weight:600; font-size:0.95rem; }
+    .ai-word-info .ai-zh { font-size:0.8rem; color:var(--text-soft); margin-top:2px; }
+    .ai-word-info .ai-ex { font-size:0.78rem; color:var(--text-muted); margin-top:4px; line-height:1.4; }
+    .review-card { background:var(--card-bg); border-radius:var(--radius); padding:32px 20px; text-align:center; box-shadow:var(--shadow-md); border:1px solid var(--border); margin-bottom:16px; min-height:220px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .review-card .thai-big { font-size:2.2rem; font-weight:600; line-height:1.3; margin-bottom:12px; }
+    .review-card .answer-hidden { filter:blur(8px); user-select:none; transition:filter 0.3s; }
+    .review-card .answer-shown { filter:blur(0); }
+    .review-actions { display:flex; gap:10px; justify-content:center; margin-top:16px; }
+    .history-item { display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); font-size:0.85rem; }
+    .history-item:last-child { border-bottom:none; }
+    .history-time { color:var(--text-muted); font-size:0.75rem; flex-shrink:0; width:70px; }
+    .history-content { flex:1; color:var(--text-soft); }
+    .empty-state { text-align:center; padding:40px 20px; color:var(--text-muted); font-size:0.9rem; line-height:1.6; }
+    .empty-state .icon { font-size:2.5rem; margin-bottom:12px; display:block; }
+    .settings-item { display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--border); font-size:0.9rem; }
+    .settings-item:last-child { border-bottom:none; }
+    .cat-manage-item { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:var(--card-bg); border-radius:var(--radius-sm); margin-bottom:8px; border:1px solid var(--border); font-size:0.9rem; }
+    .cat-manage-actions { display:flex; gap:6px; }
+    .cat-manage-actions button { background:none; border:1px solid var(--border); border-radius:8px; padding:4px 8px; font-size:0.72rem; cursor:pointer; font-family:inherit; color:var(--text-soft); }
+    .ocr-preview { background:var(--cream-white); border-radius:var(--radius-sm); padding:14px; margin-top:10px; font-size:0.88rem; line-height:1.6; white-space:pre-wrap; word-break:break-word; border:1px dashed var(--soft-green); }
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.35); z-index:200; display:none; align-items:center; justify-content:center; padding:20px; }
+    .modal-overlay.show { display:flex; }
+    .modal-box { background:var(--card-bg); border-radius:var(--radius); padding:20px; max-width:320px; width:100%; box-shadow:0 20px 50px rgba(0,0,0,0.15); }
+    .modal-box h3 { font-size:1rem; margin-bottom:8px; }
+    .modal-box p { font-size:0.85rem; color:var(--text-soft); margin-bottom:16px; line-height:1.5; }
+    .modal-actions { display:flex; gap:8px; justify-content:flex-end; }
+    .sync-dot { display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--text-muted); margin-right:4px; }
+    .sync-dot.online { background:#7CB87C; }
+    ::-webkit-scrollbar { width:4px; height:4px; }
+    ::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
+    @supports (padding-bottom: env(safe-area-inset-bottom)) { .bottom-nav { padding-bottom:var(--safe-bottom); } }
+    @media (max-width:375px) {
+      .daily-word .thai { font-size:1.6rem; }
+      .category-grid { gap:8px; }
+      .category-item { padding:12px 8px; font-size:0.82rem; }
+      .detail-thai { font-size:1.5rem; }
+    }
+  </style>
+</head>
+<body>
+<header class="top-bar">
+  <div>
+    <div class="brand">Milin's Thai Diary</div>
+    <span class="brand-sub">MILIN THAI NOTES · My little Thai language journal ♡</span>
+  </div>
+  <button class="auth-btn" id="authBtn" onclick="handleAuth()">
+    <span>🔑</span> <span id="authBtnText">登录</span>
+  </button>
+</header>
+<main class="main-content">
+  <div class="view active" id="view-home">
+    <div class="card card-mint daily-word" id="dailyWordCard">
+      <div class="thai" id="dailyThai">กำลังโหลด...</div>
+      <div class="meaning" id="dailyMeaning"></div>
+      <div class="example" id="dailyExample"></div>
+      <button class="daily-refresh" onclick="refreshDailyWord()">🔄 换一个</button>
+    </div>
+    <div class="card">
+      <div style="font-size:0.8rem;font-weight:600;color:var(--text-soft);margin-bottom:10px;">📚 分类浏览</div>
+      <div class="category-grid" id="homeCategories"></div>
+    </div>
+    <div class="card">
+      <div style="font-size:0.8rem;font-weight:600;color:var(--text-soft);margin-bottom:10px;">🕐 最近学习</div>
+      <div id="homeRecent"></div>
+    </div>
+  </div>
+  <div class="view" id="view-library">
+    <div class="search-bar">
+      <input type="text" class="search-input" id="librarySearch" placeholder="搜索泰语、中文、英文、标签..." oninput="renderLibrary()">
+      <button class="search-btn" onclick="renderLibrary()">搜索</button>
+    </div>
+    <div class="filter-chips" id="libraryFilters">
+      <button class="chip active" data-filter="all" onclick="setLibraryFilter('all')">全部</button>
+      <button class="chip" data-filter="fav" onclick="setLibraryFilter('fav')">⭐ 收藏</button>
+      <button class="chip" data-filter="easy" onclick="setLibraryFilter('easy')">简单</button>
+      <button class="chip" data-filter="medium" onclick="setLibraryFilter('medium')">中等</button>
+      <button class="chip" data-filter="hard" onclick="setLibraryFilter('hard')">困难</button>
+    </div>
+    <div id="libraryList"></div>
+  </div>
+  <div class="view" id="view-add">
+    <div class="card">
+      <div style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">✏️ 新增词条</div>
+      <div class="form-group"><label class="form-label">泰语原文 *</label><input type="text" class="form-input" id="addThai" placeholder="เช่น สวัสดี"></div>
+      <div class="form-group"><label class="form-label">中文释义 *</label><input type="text" class="form-input" id="addZh" placeholder="你好"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">英文释义</label><input type="text" class="form-input" id="addEn" placeholder="hello"></div>
+        <div class="form-group"><label class="form-label">发音/音节</label><input type="text" class="form-input" id="addPron" placeholder="sà-wàt-dee"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">词性</label><input type="text" class="form-input" id="addPos" placeholder="叹词 / 动词"></div>
+        <div class="form-group"><label class="form-label">分类</label><select class="form-select" id="addCategory"></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">标签（逗号分隔）</label><input type="text" class="form-input" id="addTags" placeholder="日常, 问候"></div>
+      <div class="form-group"><label class="form-label">使用场景</label><input type="text" class="form-input" id="addScene" placeholder="见面打招呼时使用"></div>
+      <div class="form-group"><label class="form-label">固定搭配</label><input type="text" class="form-input" id="addCollocation" placeholder="สวัสดีครับ / สวัสดีค่ะ"></div>
+      <div class="form-group"><label class="form-label">泰语例句</label><textarea class="form-textarea" id="addExampleTh" placeholder="สวัสดีครับ ผมชื่อมิลิน"></textarea></div>
+      <div class="form-group"><label class="form-label">例句中文翻译</label><textarea class="form-textarea" id="addExampleZh" placeholder="你好，我叫Milin"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">相关词汇</label><input type="text" class="form-input" id="addRelated" placeholder="หวัดดี, สวัสดีค่ะ"></div>
+        <div class="form-group"><label class="form-label">易混淆词</label><input type="text" class="form-input" id="addConfusable" placeholder="สวัสดี vs หวัดดี"></div>
+      </div>
+      <div class="form-group"><label class="form-label">来源及补充说明</label><textarea class="form-textarea" id="addSource" placeholder="来源：泰剧《以你的心诠释我的爱》"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">学习难度</label><select class="form-select" id="addDifficulty"><option value="easy">简单</option><option value="medium" selected>中等</option><option value="hard">困难</option></select></div>
+        <div class="form-group"><label class="form-label">优先级</label><select class="form-select" id="addPriority"><option value="normal">普通</option><option value="high">重点</option><option value="low">低</option></select></div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="saveNewEntry()">💾 保存词条</button>
+    </div>
+    <div class="card card-blue">
+      <div style="font-size:0.9rem;font-weight:700;margin-bottom:10px;">📷 图片识别泰语</div>
+      <p style="font-size:0.78rem;color:var(--text-soft);margin-bottom:10px;line-height:1.5;">上传泰剧字幕、聊天截图或学习笔记，提取泰语文字。识别结果需确认后才会保存。</p>
+      <input type="file" accept="image/*" id="ocrFileInput" style="display:none;" onchange="handleOcrUpload(event)">
+      <button class="btn btn-secondary btn-full" onclick="document.getElementById('ocrFileInput').click()">📤 选择图片</button>
+      <div id="ocrResult" style="display:none;margin-top:12px;">
+        <div class="form-label">识别结果（可编辑）</div>
+        <textarea class="form-textarea" id="ocrText" placeholder="识别出的泰语文字..."></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="btn btn-primary btn-sm" onclick="applyOcrToForm()">✅ 填入表单</button>
+          <button class="btn btn-ghost btn-sm" onclick="clearOcr()">取消</button>
+        </div>
+      </div>
+    </div>
+    <div class="card card-pink">
+      <div style="font-size:0.9rem;font-weight:700;margin-bottom:10px;">🤖 AI 联想词</div>
+      <p style="font-size:0.78rem;color:var(--text-soft);margin-bottom:10px;line-height:1.5;">输入泰语单词后，点击生成相关词汇、近义词和易混淆词。勾选后确认保存到词库。</p>
+      <div style="display:flex;gap:8px;">
+        <input type="text" class="form-input" id="aiInput" placeholder="输入泰语单词，如 สวัสดี" style="flex:1;">
+        <button class="btn btn-secondary btn-sm" onclick="generateAiWords()">生成</button>
+      </div>
+      <div id="aiResult" style="margin-top:12px;"></div>
+    </div>
+  </div>
+  <div class="view" id="view-favorites">
+    <div style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">⭐ 收藏与重点词汇</div>
+    <div id="favoritesList"></div>
+  </div>
+  <div class="view" id="view-review">
+    <div style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">🎲 随机复习</div>
+    <div class="filter-chips" style="margin-bottom:12px;">
+      <button class="chip active" data-rfilter="all" onclick="setReviewFilter('all')">全部收藏</button>
+      <button class="chip" data-rfilter="easy" onclick="setReviewFilter('easy')">简单</button>
+      <button class="chip" data-rfilter="medium" onclick="setReviewFilter('medium')">中等</button>
+      <button class="chip" data-rfilter="hard" onclick="setReviewFilter('hard')">困难</button>
+    </div>
+    <div class="review-card" id="reviewCard"><div class="empty-state"><span class="icon">🎲</span>点击下方按钮开始随机复习</div></div>
+    <div class="review-actions">
+      <button class="btn btn-primary" onclick="startReview()">抽一个</button>
+      <button class="btn btn-ghost" onclick="toggleReviewAnswer()" id="reviewAnswerBtn" style="display:none;">显示答案</button>
+    </div>
+  </div>
+  <div class="view" id="view-detail">
+    <button class="btn btn-ghost btn-sm" onclick="goBack()" style="margin-bottom:12px;">← 返回</button>
+    <div id="detailContent"></div>
+  </div>
+  <div class="view" id="view-search">
+    <div class="search-bar">
+      <input type="text" class="search-input" id="globalSearchInput" placeholder="搜索泰语、中文、英文、缩写、标签..." oninput="renderSearch()">
+    </div>
+    <div id="searchResults"></div>
+  </div>
+  <div class="view" id="view-history">
+    <div style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">📋 学习记录</div>
+    <div id="historyList"></div>
+  </div>
+  <div class="view" id="view-settings">
+    <div class="card">
+      <div style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">⚙️ 分类管理</div>
+      <div id="categoryManageList"></div>
+      <button class="btn btn-secondary btn-sm" onclick="addNewCategory()" style="margin-top:8px;">+ 新增分类</button>
+    </div>
+    <div class="card">
+      <div style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">💾 数据备份</div>
+      <div class="settings-item"><span>导出全部数据</span><button class="btn btn-secondary btn-sm" onclick="exportData()">导出 JSON</button></div>
+      <div class="settings-item"><span>从备份恢复</span><button class="btn btn-ghost btn-sm" onclick="document.getElementById('importFileInput').click()">选择文件</button></div>
+      <input type="file" accept=".json" id="importFileInput" style="display:none;" onchange="importData(event)">
+    </div>
+    <div class="card">
+      <div style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">🔐 账号与同步</div>
+      <div class="settings-item"><span><span class="sync-dot" id="syncDot"></span>同步状态</span><span id="syncStatusText" style="font-size:0.8rem;color:var(--text-muted);">本地模式</span></div>
+      <div class="settings-item"><span>当前账号</span><span id="accountEmail" style="font-size:0.8rem;color:var(--text-muted);">未登录</span></div>
+    </div>
+    <div class="card">
+      <div style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">🗑️ 危险操作</div>
+      <button class="btn btn-danger btn-full" onclick="confirmClearAll()">清空所有词条</button>
+    </div>
+  </div>
+</main>
+<nav class="bottom-nav">
+  <button class="nav-item active" data-view="home" onclick="switchView('home')"><span class="nav-icon">🏠</span><span>首页</span></button>
+  <button class="nav-item" data-view="library" onclick="switchView('library')"><span class="nav-icon">📚</span><span>词库</span></button>
+  <button class="nav-item" data-view="add" onclick="switchView('add')"><span class="nav-icon">➕</span><span>新增</span></button>
+  <button class="nav-item" data-view="favorites" onclick="switchView('favorites')"><span class="nav-icon">⭐</span><span>收藏</span></button>
+  <button class="nav-item" data-view="review" onclick="switchView('review')"><span class="nav-icon">🎲</span><span>复习</span></button>
+  <button class="nav-item" data-view="search" onclick="switchView('search')"><span class="nav-icon">🔍</span><span>搜索</span></button>
+  <button class="nav-item" data-view="settings" onclick="switchView('settings')"><span class="nav-icon">⚙️</span><span>设置</span></button>
+</nav>
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <h3 id="confirmTitle">确认操作</h3>
+    <p id="confirmMessage"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeConfirm()">取消</button>
+      <button class="btn btn-danger btn-sm" id="confirmOkBtn" onclick="executeConfirm()">确认</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, enableIndexedDbPersistence, collection, doc, setDoc, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBwafeC6TZy4D9aOplsH64IBKrdHhnjPx8",
+  authDomain: "thai-note-milin.firebaseapp.com",
+  projectId: "thai-note-milin",
+  storageBucket: "thai-note-milin.firebasestorage.app",
+  messagingSenderId: "1066097948672",
+  appId: "1:1066097948672:web:98276f334d9630552fc0e5"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const dbCloud = getFirestore(firebaseApp);
+const provider = new GoogleAuthProvider();
+
+enableIndexedDbPersistence(dbCloud).catch((err) => {
+  if (err.code === 'failed-precondition') console.warn('多标签页打开，离线持久化仅第一标签页生效');
+  else if (err.code === 'unimplemented') console.warn('浏览器不支持离线持久化');
+});
+
+// ===== IndexedDB =====
+const DB_NAME = 'MilinThaiDiaryDB';
+const DB_VERSION = 1;
+const STORE_ENTRIES = 'entries';
+const STORE_CATEGORIES = 'categories';
+const STORE_HISTORY = 'history';
+const STORE_SETTINGS = 'settings';
+
+let db = null;
+let entriesCache = [];
+let categoriesCache = [];
+let historyCache = [];
+let currentView = 'home';
+let currentDetailId = null;
+let libraryFilter = 'all';
+let reviewFilter = 'all';
+let reviewCurrent = null;
+let reviewAnswerShown = false;
+let dailyWordId = null;
+
+const DEFAULT_CATEGORIES = [
+  { id:'cat1', name:'日常口语', order:0 }, { id:'cat2', name:'词汇与易混淆词', order:1 },
+  { id:'cat3', name:'网络用语', order:2 }, { id:'cat4', name:'泰剧与完整句子', order:3 },
+  { id:'cat5', name:'英语相关', order:4 }, { id:'cat6', name:'泰语手打缩写', order:5 },
+  { id:'cat7', name:'伊善语', order:6 }, { id:'cat8', name:'其他外来语', order:7 }
+];
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onupgradeneeded = (e) => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains(STORE_ENTRIES)) {
+        const s = d.createObjectStore(STORE_ENTRIES, { keyPath:'id' });
+        s.createIndex('category','category',{unique:false});
+        s.createIndex('favorite','favorite',{unique:false});
+        s.createIndex('difficulty','difficulty',{unique:false});
+        s.createIndex('createdAt','createdAt',{unique:false});
+      }
+      if (!d.objectStoreNames.contains(STORE_CATEGORIES)) d.createObjectStore(STORE_CATEGORIES,{keyPath:'id'});
+      if (!d.objectStoreNames.contains(STORE_HISTORY)) d.createObjectStore(STORE_HISTORY,{keyPath:'id',autoIncrement:true});
+      if (!d.objectStoreNames.contains(STORE_SETTINGS)) d.createObjectStore(STORE_SETTINGS,{keyPath:'key'});
+    };
+    request.onsuccess = (e) => { db = e.target.result; resolve(db); };
+    request.onerror = (e) => reject(e.target.error);
+  });
+}
+function dbGetAll(name) {
+  return new Promise((res, rej) => {
+    const req = db.transaction(name,'readonly').objectStore(name).getAll();
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+function dbPut(name, data) {
+  return new Promise((res, rej) => {
+    const req = db.transaction(name,'readwrite').objectStore(name).put(data);
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+function dbDelete(name, id) {
+  return new Promise((res, rej) => {
+    const req = db.transaction(name,'readwrite').objectStore(name).delete(id);
+    req.onsuccess = () => res();
+    req.onerror = () => rej(req.error);
+  });
+}
+function dbClear(name) {
+  return new Promise((res, rej) => {
+    const req = db.transaction(name,'readwrite').objectStore(name).clear();
+    req.onsuccess = () => res();
+    req.onerror = () => rej(req.error);
+  });
+}
+
+async function initData() {
+  await openDB();
+  let cats = await dbGetAll(STORE_CATEGORIES);
+  if (cats.length === 0) {
+    for (const c of DEFAULT_CATEGORIES) await dbPut(STORE_CATEGORIES, c);
+    cats = DEFAULT_CATEGORIES;
+  }
+  categoriesCache = cats.sort((a,b) => a.order - b.order);
+  entriesCache = await dbGetAll(STORE_ENTRIES);
+  historyCache = await dbGetAll(STORE_HISTORY);
+  historyCache.sort((a,b) => b.timestamp - a.timestamp);
+  renderAll();
+}
+
+// ===== 视图 =====
+function switchView(v) {
+  currentView = v;
+  document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+  const t = document.getElementById('view-' + v);
+  if (t) t.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === v));
+  if (v === 'home') renderHome();
+  else if (v === 'library') renderLibrary();
+  else if (v === 'favorites') renderFavorites();
+  else if (v === 'search') renderSearch();
+  else if (v === 'history') renderHistory();
+  else if (v === 'settings') renderSettings();
+  else if (v === 'add') renderAddForm();
+  else if (v === 'review') renderReviewView();
+}
+function renderAll() {
+  renderHome(); renderLibrary(); renderFavorites(); renderSearch();
+  renderHistory(); renderSettings(); renderAddForm(); renderReviewView(); updateAuthUI();
+}
+function renderHome() {
+  renderDailyWord();
+  const grid = document.getElementById('homeCategories');
+  const colors = ['card-mint','card-yellow','card-pink','card-blue','card-green','card-yellow','card-mint','card-pink'];
+  grid.innerHTML = categoriesCache.map((c,i) => {
+    const count = entriesCache.filter(e => e.category === c.id).length;
+    return `<button class="category-item ${colors[i%colors.length]}" onclick="filterByCategory('${c.id}')">${escapeHtml(c.name)}<span class="count">${count} 条</span></button>`;
+  }).join('');
+  const recent = historyCache.slice(0,5);
+  const el = document.getElementById('homeRecent');
+  if (recent.length === 0) el.innerHTML = '<div style="font-size:0.82rem;color:var(--text-muted);text-align:center;padding:12px;">还没有学习记录</div>';
+  else el.innerHTML = recent.map(h => {
+    const e = entriesCache.find(x => x.id === h.entryId);
+    if (!e) return '';
+    return `<div class="entry-item" onclick="openDetail('${e.id}')" style="margin-bottom:6px;padding:10px 14px;"><div><div class="thai-text" style="font-size:0.95rem;">${escapeHtml(e.thai)}</div><div class="meaning-text">${escapeHtml(e.zh||'')}</div></div></div>`;
+  }).join('');
+}
+function renderDailyWord() {
+  const card = document.getElementById('dailyWordCard');
+  if (entriesCache.length === 0) {
+    card.innerHTML = '<div class="thai" style="font-size:1.2rem;">还没有词条</div><div class="meaning">去「新增」添加第一个泰语单词吧</div>';
+    return;
+  }
+  let cands = entriesCache.filter(e => e.id !== dailyWordId);
+  if (cands.length === 0) cands = entriesCache;
+  const word = cands[Math.floor(Math.random() * cands.length)];
+  dailyWordId = word.id;
+  card.innerHTML = `<div class="thai">${escapeHtml(word.thai)}</div><div class="meaning">${escapeHtml(word.zh||'')}</div>${word.exampleTh ? `<div class="example">${escapeHtml(word.exampleTh)}<br>${escapeHtml(word.exampleZh||'')}</div>` : ''}<button class="daily-refresh" onclick="refreshDailyWord()">🔄 换一个</button>`;
+}
+function refreshDailyWord() { dailyWordId = null; renderDailyWord(); }
+function filterByCategory(catId) { switchView('library'); libraryFilter = 'all'; document.getElementById('librarySearch').value = ''; renderLibraryWithCategory(catId); }
+function renderLibraryWithCategory(catId) {
+  const list = document.getElementById('libraryList');
+  const f = entriesCache.filter(e => e.category === catId).sort((a,b) => (b.updatedAt||b.createdAt||0) - (a.updatedAt||a.createdAt||0));
+  list.innerHTML = f.length === 0 ? '<div class="empty-state"><span class="icon">📭</span>这个分类还没有词条</div>' : f.map(e => renderEntryItem(e)).join('');
+  document.querySelectorAll('#libraryFilters .chip').forEach(c => c.classList.remove('active'));
+  document.querySelector('#libraryFilters .chip[data-filter="all"]')?.classList.add('active');
+}
+function setLibraryFilter(f) {
+  libraryFilter = f;
+  document.querySelectorAll('#libraryFilters .chip').forEach(c => c.classList.toggle('active', c.dataset.filter === f));
+  renderLibrary();
+}
+function renderLibrary() {
+  const list = document.getElementById('libraryList');
+  const q = (document.getElementById('librarySearch').value||'').trim().toLowerCase();
+  let f = entriesCache.slice();
+  if (libraryFilter === 'fav') f = f.filter(e => e.favorite);
+  else if (libraryFilter === 'easy') f = f.filter(e => e.difficulty === 'easy');
+  else if (libraryFilter === 'medium') f = f.filter(e => e.difficulty === 'medium');
+  else if (libraryFilter === 'hard') f = f.filter(e => e.difficulty === 'hard');
+  if (q) f = f.filter(e => [e.thai,e.zh,e.en,e.pron,e.pos,e.scene,e.collocation,e.exampleTh,e.exampleZh,e.related,e.confusable,e.source,...(e.tags||[])].filter(Boolean).join(' ').toLowerCase().includes(q));
+  f.sort((a,b) => (b.updatedAt||b.createdAt||0) - (a.updatedAt||a.createdAt||0));
+  list.innerHTML = f.length === 0 ? '<div class="empty-state"><span class="icon">🔍</span>没有找到匹配的词条</div>' : f.map(e => renderEntryItem(e)).join('');
+}
+function renderEntryItem(e) {
+  return `<div class="entry-item" onclick="openDetail('${e.id}')"><div style="flex:1;min-width:0;"><div class="thai-text">${escapeHtml(e.thai)}</div><div class="meaning-text">${escapeHtml(e.zh||'')}${e.en ? ' · ' + escapeHtml(e.en) : ''}</div></div><div class="meta"><button class="fav-star ${e.favorite?'active':''}" onclick="event.stopPropagation();toggleFavorite('${e.id}')">${e.favorite?'★':'☆'}</button></div></div>`;
+}
+function renderFavorites() {
+  const list = document.getElementById('favoritesList');
+  const f = entriesCache.filter(e => e.favorite).sort((a,b) => (b.updatedAt||b.createdAt||0) - (a.updatedAt||a.createdAt||0));
+  list.innerHTML = f.length === 0 ? '<div class="empty-state"><span class="icon">⭐</span>还没有收藏的词条<br>在词条详情页点击星标即可收藏</div>' : f.map(e => renderEntryItem(e)).join('');
+}
+async function toggleFavorite(id) {
+  const e = entriesCache.find(x => x.id === id);
+  if (!e) return;
+  e.favorite = !e.favorite; e.updatedAt = Date.now();
+  await dbPut(STORE_ENTRIES, e);
+  pushEntryToCloud(e);
+  renderAll();
+  if (currentView === 'detail' && currentDetailId === id) openDetail(id);
+}
+function renderAddForm() {
+  document.getElementById('addCategory').innerHTML = categoriesCache.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+}
+async function saveNewEntry() {
+  if (window._editingId) {
+    const old = entriesCache.find(e => e.id === window._editingId);
+    if (old) {
+      old.thai = document.getElementById('addThai').value.trim();
+      old.zh = document.getElementById('addZh').value.trim();
+      old.en = document.getElementById('addEn').value.trim();
+      old.pron = document.getElementById('addPron').value.trim();
+      old.pos = document.getElementById('addPos').value.trim();
+      old.category = document.getElementById('addCategory').value;
+      const tr = document.getElementById('addTags').value.trim();
+      old.tags = tr ? tr.split(/[,，]/).map(t=>t.trim()).filter(Boolean) : [];
+      old.scene = document.getElementById('addScene').value.trim();
+      old.collocation = document.getElementById('addCollocation').value.trim();
+      old.exampleTh = document.getElementById('addExampleTh').value.trim();
+      old.exampleZh = document.getElementById('addExampleZh').value.trim();
+      old.related = document.getElementById('addRelated').value.trim();
+      old.confusable = document.getElementById('addConfusable').value.trim();
+      old.source = document.getElementById('addSource').value.trim();
+      old.difficulty = document.getElementById('addDifficulty').value;
+      old.priority = document.getElementById('addPriority').value;
+      old.updatedAt = Date.now();
+      await dbPut(STORE_ENTRIES, old);
+      pushEntryToCloud(old);
+      window._editingId = null;
+      alert('✅ 词条已更新！');
+      clearAddForm();
+      renderAll(); switchView('library');
+      return;
+    }
+  }
+  const thai = document.getElementById('addThai').value.trim();
+  const zh = document.getElementById('addZh').value.trim();
+  if (!thai) { alert('请填写泰语原文'); return; }
+  if (!zh) { alert('请填写中文释义'); return; }
+  const tr = document.getElementById('addTags').value.trim();
+  const entry = {
+    id: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2,8),
+    thai, zh,
+    en: document.getElementById('addEn').value.trim(),
+    pron: document.getElementById('addPron').value.trim(),
+    pos: document.getElementById('addPos').value.trim(),
+    category: document.getElementById('addCategory').value,
+    tags: tr ? tr.split(/[,，]/).map(t=>t.trim()).filter(Boolean) : [],
+    scene: document.getElementById('addScene').value.trim(),
+    collocation: document.getElementById('addCollocation').value.trim(),
+    exampleTh: document.getElementById('addExampleTh').value.trim(),
+    exampleZh: document.getElementById('addExampleZh').value.trim(),
+    related: document.getElementById('addRelated').value.trim(),
+    confusable: document.getElementById('addConfusable').value.trim(),
+    source: document.getElementById('addSource').value.trim(),
+    favorite: false,
+    difficulty: document.getElementById('addDifficulty').value,
+    priority: document.getElementById('addPriority').value,
+    createdAt: Date.now(), updatedAt: Date.now()
+  };
+  await dbPut(STORE_ENTRIES, entry);
+  entriesCache.push(entry);
+  pushEntryToCloud(entry);
+  clearAddForm();
+  alert('✅ 词条已保存！');
+  renderAll();
+}
+function clearAddForm() {
+  ['addThai','addZh','addEn','addPron','addPos','addTags','addScene','addCollocation','addExampleTh','addExampleZh','addRelated','addConfusable','addSource'].forEach(id => document.getElementById(id).value = '');
+}
+function openDetail(id) {
+  currentDetailId = id;
+  switchView('detail');
+  const e = entriesCache.find(x => x.id === id);
+  if (!e) { goBack(); return; }
+  addHistory(id);
+  const cat = categoriesCache.find(c => c.id === e.category);
+  const catName = cat ? cat.name : '未分类';
+  document.getElementById('detailContent').innerHTML = `
+    <div class="card">
+      <div class="detail-thai">${escapeHtml(e.thai)}</div>
+      <div class="detail-meaning">${escapeHtml(e.zh||'')}</div>
+      ${e.en ? `<div style="font-size:0.85rem;color:var(--text-muted);margin-top:4px;">${escapeHtml(e.en)}</div>` : ''}
+      ${e.pron ? `<div style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">发音：${escapeHtml(e.pron)}</div>` : ''}
+      ${e.pos ? `<div style="font-size:0.82rem;color:var(--text-muted);margin-top:2px;">词性：${escapeHtml(e.pos)}</div>` : ''}
+      <div class="tag-list" style="margin-top:10px;">
+        <span class="tag">${escapeHtml(catName)}</span>
+        ${(e.tags||[]).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
+        <span class="tag" style="background:${e.difficulty==='easy'?'var(--mint)':e.difficulty==='hard'?'var(--pink)':'var(--cream-yellow)'}">${e.difficulty==='easy'?'简单':e.difficulty==='hard'?'困难':'中等'}</span>
+      </div>
+    </div>
+    ${e.scene ? `<div class="detail-section"><div class="detail-section-title">使用场景</div><div style="font-size:0.9rem;line-height:1.5;">${escapeHtml(e.scene)}</div></div>` : ''}
+    ${e.collocation ? `<div class="detail-section"><div class="detail-section-title">固定搭配</div><div style="font-size:0.9rem;line-height:1.5;">${escapeHtml(e.collocation)}</div></div>` : ''}
+    ${e.exampleTh ? `<div class="detail-section"><div class="detail-section-title">泰语例句</div><div class="detail-example"><div class="thai-ex">${escapeHtml(e.exampleTh)}</div>${e.exampleZh ? `<div class="zh-ex">${escapeHtml(e.exampleZh)}</div>` : ''}</div></div>` : ''}
+    ${e.related ? `<div class="detail-section"><div class="detail-section-title">相关词汇</div><div style="font-size:0.88rem;line-height:1.6;">${escapeHtml(e.related)}</div></div>` : ''}
+    ${e.confusable ? `<div class="detail-section"><div class="detail-section-title">易混淆词</div><div style="font-size:0.88rem;line-height:1.6;">${escapeHtml(e.confusable)}</div></div>` : ''}
+    ${e.source ? `<div class="detail-section"><div class="detail-section-title">来源与补充</div><div style="font-size:0.88rem;line-height:1.6;color:var(--text-soft);">${escapeHtml(e.source)}</div></div>` : ''}
+    <div style="display:flex;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+      <button class="btn btn-secondary btn-sm" onclick="toggleFavorite('${e.id}')">${e.favorite?'★ 取消收藏':'☆ 收藏'}</button>
+      <button class="btn btn-ghost btn-sm" onclick="editEntry('${e.id}')">编辑</button>
+      <button class="btn btn-danger btn-sm" onclick="confirmDeleteEntry('${e.id}')">删除</button>
+    </div>`;
+}
+function goBack() { switchView('library'); }
+async function addHistory(entryId) {
+  const r = { entryId, timestamp: Date.now(), action: 'view' };
+  await dbPut(STORE_HISTORY, r);
+  historyCache.unshift(r);
+  if (historyCache.length > 200) historyCache = historyCache.slice(0,200);
+  pushHistoryToCloud(r);
+}
+function editEntry(id) {
+  const e = entriesCache.find(x => x.id === id);
+  if (!e) return;
+  document.getElementById('addThai').value = e.thai||'';
+  document.getElementById('addZh').value = e.zh||'';
+  document.getElementById('addEn').value = e.en||'';
+  document.getElementById('addPron').value = e.pron||'';
+  document.getElementById('addPos').value = e.pos||'';
+  document.getElementById('addCategory').value = e.category||categoriesCache[0]?.id;
+  document.getElementById('addTags').value = (e.tags||[]).join(', ');
+  document.getElementById('addScene').value = e.scene||'';
+  document.getElementById('addCollocation').value = e.collocation||'';
+  document.getElementById('addExampleTh').value = e.exampleTh||'';
+  document.getElementById('addExampleZh').value = e.exampleZh||'';
+  document.getElementById('addRelated').value = e.related||'';
+  document.getElementById('addConfusable').value = e.confusable||'';
+  document.getElementById('addSource').value = e.source||'';
+  document.getElementById('addDifficulty').value = e.difficulty||'medium';
+  document.getElementById('addPriority').value = e.priority||'normal';
+  window._editingId = id;
+  switchView('add');
+}
+let pendingDeleteId = null;
+let confirmCallback = null;
+function confirmDeleteEntry(id) {
+  const e = entriesCache.find(x => x.id === id);
+  if (!e) return;
+  pendingDeleteId = id;
+  document.getElementById('confirmTitle').textContent = '删除词条';
+  document.getElementById('confirmMessage').textContent = `确定要删除「${e.thai}」吗？此操作会删除整个词条组，不可恢复。`;
+  document.getElementById('confirmModal').classList.add('show');
+  confirmCallback = async () => {
+    await dbDelete(STORE_ENTRIES, id);
+    deleteEntryFromCloud(id);
+    entriesCache = entriesCache.filter(x => x.id !== id);
+    alert('🗑️ 词条已删除');
+    renderAll(); switchView('library');
+  };
+}
+function executeConfirm() { if (confirmCallback) { confirmCallback(); confirmCallback = null; } closeConfirm(); }
+function closeConfirm() { document.getElementById('confirmModal').classList.remove('show'); pendingDeleteId = null; }
+function confirmClearAll() {
+  document.getElementById('confirmTitle').textContent = '清空所有词条';
+  document.getElementById('confirmMessage').textContent = '确定要删除所有词条吗？此操作不可恢复。建议先导出备份。';
+  document.getElementById('confirmModal').classList.add('show');
+  confirmCallback = async () => {
+    await dbClear(STORE_ENTRIES); entriesCache = [];
+    await dbClear(STORE_HISTORY); historyCache = [];
+    alert('🗑️ 所有词条已清空');
+    renderAll(); switchView('home');
+  };
+}
+function renderSearch() {
+  const q = (document.getElementById('globalSearchInput').value||'').trim().toLowerCase();
+  const el = document.getElementById('searchResults');
+  if (!q) { el.innerHTML = '<div class="empty-state"><span class="icon">🔍</span>输入关键词搜索<br>支持泰语、中文、英文、缩写、标签</div>'; return; }
+  const f = entriesCache.filter(e => [e.thai,e.zh,e.en,e.pron,e.pos,e.scene,e.collocation,e.exampleTh,e.exampleZh,e.related,e.confusable,e.source,...(e.tags||[])].filter(Boolean).join(' ').toLowerCase().includes(q));
+  el.innerHTML = f.length === 0 ? '<div class="empty-state"><span class="icon">😶</span>没有找到相关词条</div>' : f.map(e => renderEntryItem(e)).join('');
+}
+function setReviewFilter(f) { reviewFilter = f; document.querySelectorAll('#view-review .chip').forEach(c => c.classList.toggle('active', c.dataset.rfilter === f)); }
+function renderReviewView() { if (!reviewCurrent) { document.getElementById('reviewCard').innerHTML = '<div class="empty-state"><span class="icon">🎲</span>点击下方按钮开始随机复习</div>'; document.getElementById('reviewAnswerBtn').style.display = 'none'; } }
+function startReview() {
+  let pool = entriesCache.filter(e => e.favorite);
+  if (pool.length === 0) pool = entriesCache.slice();
+  if (pool.length === 0) { alert('还没有词条可以复习'); return; }
+  if (reviewFilter !== 'all') { const f = pool.filter(e => e.difficulty === reviewFilter); if (f.length > 0) pool = f; }
+  reviewCurrent = pool[Math.floor(Math.random() * pool.length)];
+  reviewAnswerShown = false;
+  document.getElementById('reviewCard').innerHTML = `<div class="thai-big">${escapeHtml(reviewCurrent.thai)}</div><div class="answer-hidden" id="reviewAnswer" style="margin-top:12px;"><div style="font-size:1.05rem;font-weight:500;">${escapeHtml(reviewCurrent.zh||'')}</div>${reviewCurrent.exampleTh ? `<div style="font-size:0.85rem;color:var(--text-soft);margin-top:8px;">${escapeHtml(reviewCurrent.exampleTh)}</div>` : ''}</div>`;
+  document.getElementById('reviewAnswerBtn').style.display = 'inline-flex';
+  document.getElementById('reviewAnswerBtn').textContent = '显示答案';
+}
+function toggleReviewAnswer() {
+  if (!reviewCurrent) return;
+  reviewAnswerShown = !reviewAnswerShown;
+  const a = document.getElementById('reviewAnswer');
+  if (a) { a.classList.toggle('answer-shown', reviewAnswerShown); a.classList.toggle('answer-hidden', !reviewAnswerShown); }
+  document.getElementById('reviewAnswerBtn').textContent = reviewAnswerShown ? '隐藏答案' : '显示答案';
+}
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  if (historyCache.length === 0) { list.innerHTML = '<div class="empty-state"><span class="icon">📋</span>还没有学习记录</div>'; return; }
+  const g = {};
+  historyCache.forEach(h => { const d = new Date(h.timestamp); const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; (g[k] = g[k]||[]).push(h); });
+  let html = '';
+  for (const [date, items] of Object.entries(g).sort().reverse()) {
+    html += `<div style="font-size:0.78rem;font-weight:600;color:var(--text-muted);margin:12px 0 6px;">${date}</div>`;
+    items.slice(0,20).forEach(h => {
+      const e = entriesCache.find(x => x.id === h.entryId); if (!e) return;
+      const t = new Date(h.timestamp); const ts = `${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
+      html += `<div class="history-item"><span class="history-time">${ts}</span><span class="history-content">${escapeHtml(e.thai)} · ${escapeHtml(e.zh||'')}</span></div>`;
+    });
+  }
+  list.innerHTML = html;
+}
+function renderSettings() {
+  document.getElementById('categoryManageList').innerHTML = categoriesCache.map((c,i) => `<div class="cat-manage-item"><span>${escapeHtml(c.name)}</span><div class="cat-manage-actions"><button onclick="moveCategory(${i},-1)">↑</button><button onclick="moveCategory(${i},1)">↓</button><button onclick="renameCategory('${c.id}')">改名</button><button onclick="deleteCategory('${c.id}')">删除</button></div></div>`).join('');
+}
+async function moveCategory(i, dir) {
+  const n = i + dir; if (n < 0 || n >= categoriesCache.length) return;
+  [categoriesCache[i], categoriesCache[n]] = [categoriesCache[n], categoriesCache[i]];
+  for (let k = 0; k < categoriesCache.length; k++) { categoriesCache[k].order = k; await dbPut(STORE_CATEGORIES, categoriesCache[k]); pushCategoryToCloud(categoriesCache[k]); }
+  renderSettings(); renderHome();
+}
+async function renameCategory(id) {
+  const c = categoriesCache.find(x => x.id === id); if (!c) return;
+  const nn = prompt('输入新的分类名称', c.name);
+  if (nn && nn.trim()) { c.name = nn.trim(); await dbPut(STORE_CATEGORIES, c); pushCategoryToCloud(c); renderSettings(); renderHome(); }
+}
+async function deleteCategory(id) {
+  if (categoriesCache.length <= 1) { alert('至少保留一个分类'); return; }
+  const cnt = entriesCache.filter(e => e.category === id).length;
+  if (cnt > 0) { alert(`该分类下还有 ${cnt} 个词条，请先移动或删除它们`); return; }
+  if (!confirm('确定删除这个分类吗？')) return;
+  await dbDelete(STORE_CATEGORIES, id);
+  categoriesCache = categoriesCache.filter(c => c.id !== id);
+  renderSettings(); renderHome();
+}
+async function addNewCategory() {
+  const name = prompt('输入新分类名称'); if (!name || !name.trim()) return;
+  const nc = { id:'cat_'+Date.now(), name:name.trim(), order:categoriesCache.length };
+  await dbPut(STORE_CATEGORIES, nc); categoriesCache.push(nc); pushCategoryToCloud(nc);
+  renderSettings(); renderHome();
+}
+function exportData() {
+  const data = { exportDate:new Date().toISOString(), version:1, entries:entriesCache, categories:categoriesCache, history:historyCache };
+  const blob = new Blob([JSON.stringify(data,null,2)], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = `milin-thai-diary-backup-${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(url);
+}
+async function importData(event) {
+  const file = event.target.files[0]; if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data.entries || !Array.isArray(data.entries)) { alert('备份文件格式不正确'); return; }
+    if (!confirm(`将导入 ${data.entries.length} 个词条。是否继续？（不会删除现有数据）`)) return;
+    let imp = 0;
+    for (const e of data.entries) {
+      if (!entriesCache.find(x => x.thai === e.thai && x.zh === e.zh)) {
+        e.id = 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+        await dbPut(STORE_ENTRIES, e); entriesCache.push(e); pushEntryToCloud(e); imp++;
+      }
+    }
+    alert(`✅ 导入完成，新增 ${imp} 个词条`); renderAll();
+  } catch (err) { alert('导入失败：' + err.message); }
+  event.target.value = '';
+}
+function handleOcrUpload(event) {
+  const file = event.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    document.getElementById('ocrText').value = 'สวัสดีครับ ยินดีที่ได้รู้จัก';
+    document.getElementById('ocrResult').style.display = 'block';
+    alert('📷 图片已上传。识别结果为示例文本，请手动修改。\n\n实际部署需接入泰语 OCR API。');
+  };
+  reader.readAsDataURL(file);
+}
+function applyOcrToForm() {
+  const t = document.getElementById('ocrText').value.trim(); if (!t) { alert('识别结果为空'); return; }
+  document.getElementById('addThai').value = t; clearOcr(); alert('已填入泰语原文，请继续填写其他字段后保存');
+}
+function clearOcr() { document.getElementById('ocrResult').style.display = 'none'; document.getElementById('ocrText').value = ''; document.getElementById('ocrFileInput').value = ''; }
+function generateAiWords() {
+  const input = document.getElementById('aiInput').value.trim(); if (!input) { alert('请输入泰语单词'); return; }
+  const groups = [
+    { title:'近义词 / 相关表达', words:[
+      { thai:'หวัดดี', zh:'你好（口语）', ex:'หวัดดีครับ ไปไหนมา', exZh:'你好，你去哪儿了' },
+      { thai:'สวัสดีค่ะ', zh:'你好（女性用）', ex:'สวัสดีค่ะ คุณชื่ออะไรคะ', exZh:'你好，你叫什么名字' }
+    ]},
+    { title:'易混淆词', words:[
+      { thai:'สวัสดี', zh:'你好（正式）', ex:'สวัสดีครับ ผมชื่อมิลิน', exZh:'你好，我叫Milin' },
+      { thai:'สบายดี', zh:'舒服、安好', ex:'สบายดีไหม', exZh:'你还好吗' }
+    ]},
+    { title:'固定搭配 / 扩展', words:[
+      { thai:'สวัสดีปีใหม่', zh:'新年快乐', ex:'สวัสดีปีใหม่นะ', exZh:'新年快乐哦' },
+      { thai:'กล่าวสวัสดี', zh:'打招呼', ex:'เขากล่าวสวัสดีกับทุกคน', exZh:'他向所有人打招呼' }
+    ]}
+  ];
+  document.getElementById('aiResult').innerHTML = groups.map((g,gi) => `<div class="ai-group"><button class="ai-group-header" onclick="toggleAiGroup(${gi})"><span>${g.title}</span><span>▼</span></button><div class="ai-group-body" id="aiGroup${gi}">${g.words.map(w => `<div class="ai-word-item"><div class="ai-check" onclick="toggleAiCheck(this)" data-thai="${w.thai}" data-zh="${w.zh}">✓</div><div class="ai-word-info"><div class="ai-thai">${w.thai}</div><div class="ai-zh">${w.zh}</div><div class="ai-ex">${w.ex}<br>${w.exZh}</div></div></div>`).join('')}</div></div>`).join('') + `<button class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="saveSelectedAiWords()">💾 保存勾选的联想词</button>`;
+  document.getElementById('aiGroup0').classList.add('open');
+}
+function toggleAiGroup(i) { const b = document.getElementById('aiGroup'+i); if (b) b.classList.toggle('open'); }
+function toggleAiCheck(el) { el.classList.toggle('checked'); }
+async function saveSelectedAiWords() {
+  const checks = document.querySelectorAll('#aiResult .ai-check.checked');
+  if (checks.length === 0) { alert('请先勾选要保存的词汇'); return; }
+  let saved = 0;
+  for (const c of checks) {
+    const thai = c.dataset.thai, zh = c.dataset.zh;
+    if (!entriesCache.find(e => e.thai === thai && e.zh === zh)) {
+      const entry = {
+        id:'e_'+Date.now()+'_'+Math.random().toString(36).slice(2,8), thai, zh,
+        en:'', pron:'', pos:'', category:categoriesCache[0]?.id||'cat1',
+        tags:['AI联想'], scene:'', collocation:'', exampleTh:'', exampleZh:'',
+        related:'', confusable:'', source:'AI联想生成', favorite:false,
+        difficulty:'medium', priority:'normal', createdAt:Date.now(), updatedAt:Date.now()
+      };
+      await dbPut(STORE_ENTRIES, entry); entriesCache.push(entry); pushEntryToCloud(entry); saved++;
+    }
+  }
+  alert(`✅ 已保存 ${saved} 个联想词到词库`); renderAll();
+}
+
+// ===== 认证与同步 =====
+let currentUser = null;
+let syncInProgress = false;
+
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    currentUser = { uid:user.uid, email:user.email, displayName:user.displayName };
+    updateAuthUI();
+    await syncFromCloud();
+  } else {
+    currentUser = null;
+    updateAuthUI();
+  }
+});
+getRedirectResult(auth).catch(err => console.warn('重定向登录结果:', err.message));
+
+window.handleAuth = async function() {
+  if (currentUser) {
+    if (confirm('确定退出登录吗？本地数据会保留，云端数据不受影响。')) await signOut(auth);
+    return;
+  }
+  try {
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    if (isMobile) await signInWithRedirect(auth, provider);
+    else await signInWithPopup(auth, provider);
+  } catch (err) { console.error('登录失败:', err); alert('登录失败：' + err.message); }
+};
+
+function updateAuthUI() {
+  const btn = document.getElementById('authBtn');
+  const btnText = document.getElementById('authBtnText');
+  const emailEl = document.getElementById('accountEmail');
+  const dot = document.getElementById('syncDot');
+  const st = document.getElementById('syncStatusText');
+  if (currentUser) {
+    btn.classList.add('signed-in'); btnText.textContent = '已登录';
+    if (emailEl) emailEl.textContent = currentUser.email || '';
+    if (dot) dot.classList.add('online');
+    if (st) st.textContent = '云端已连接';
+  } else {
+    btn.classList.remove('signed-in'); btnText.textContent = '登录';
+    if (emailEl) emailEl.textContent = '未登录';
+    if (dot) dot.classList.remove('online');
+    if (st) st.textContent = '本地模式';
+  }
+}
+
+async function syncFromCloud() {
+  if (!currentUser || syncInProgress) return;
+  syncInProgress = true;
+  try {
+    const uid = currentUser.uid;
+    const es = await getDocs(collection(dbCloud,'users',uid,'entries'));
+    es.forEach(doc => {
+      const ce = { ...doc.data(), id:doc.id };
+      const local = entriesCache.find(e => e.id === ce.id);
+      if (!local) { dbPut(STORE_ENTRIES, ce); entriesCache.push(ce); }
+      else if ((ce.updatedAt||0) > (local.updatedAt||0)) { dbPut(STORE_ENTRIES, ce); entriesCache[entriesCache.findIndex(e => e.id === ce.id)] = ce; }
+    });
+    const cs = await getDocs(collection(dbCloud,'users',uid,'categories'));
+    cs.forEach(doc => { const cc = { ...doc.data(), id:doc.id }; if (!categoriesCache.find(c => c.id === cc.id)) { dbPut(STORE_CATEGORIES, cc); categoriesCache.push(cc); } });
+    categoriesCache.sort((a,b) => a.order - b.order);
+    const hs = await getDocs(collection(dbCloud,'users',uid,'history'));
+    hs.forEach(doc => { const ch = { ...doc.data(), id:doc.id }; if (!historyCache.find(h => h.entryId === ch.entryId && h.timestamp === ch.timestamp)) { dbPut(STORE_HISTORY, ch); historyCache.push(ch); } });
+    historyCache.sort((a,b) => b.timestamp - a.timestamp);
+    if (historyCache.length > 200) historyCache = historyCache.slice(0,200);
+    renderAll();
+    const st = document.getElementById('syncStatusText'); if (st) st.textContent = '云端已同步';
+  } catch (err) {
+    console.error('同步失败:', err);
+    const st = document.getElementById('syncStatusText'); if (st) st.textContent = '同步失败（本地可用）';
+  } finally { syncInProgress = false; }
+}
+
+async function pushEntryToCloud(entry) {
+  if (!currentUser) return;
+  try { await setDoc(doc(dbCloud,'users',currentUser.uid,'entries',entry.id), entry); }
+  catch (err) { console.warn('写入云端失败:', err.message); }
+}
+async function deleteEntryFromCloud(id) {
+  if (!currentUser) return;
+  try { await deleteDoc(doc(dbCloud,'users',currentUser.uid,'entries',id)); }
+  catch (err) { console.warn('删除云端失败:', err.message); }
+}
+async function pushCategoryToCloud(cat) {
+  if (!currentUser) return;
+  try { await setDoc(doc(dbCloud,'users',currentUser.uid,'categories',cat.id), cat); }
+  catch (err) { console.warn(err); }
+}
+async function pushHistoryToCloud(record) {
+  if (!currentUser) return;
+  try { await setDoc(doc(dbCloud,'users',currentUser.uid,'history', record.entryId + '_' + record.timestamp), record); }
+  catch (err) { console.warn(err); }
+}
+
+function escapeHtml(s) {
+  if (!s) return '';
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+// 全局函数暴露（供 onclick 使用）
+window.switchView = switchView;
+window.refreshDailyWord = refreshDailyWord;
+window.filterByCategory = filterByCategory;
+window.setLibraryFilter = setLibraryFilter;
+window.toggleFavorite = toggleFavorite;
+window.saveNewEntry = saveNewEntry;
+window.openDetail = openDetail;
+window.goBack = goBack;
+window.editEntry = editEntry;
+window.confirmDeleteEntry = confirmDeleteEntry;
+window.executeConfirm = executeConfirm;
+window.closeConfirm = closeConfirm;
+window.confirmClearAll = confirmClearAll;
+window.setReviewFilter = setReviewFilter;
+window.startReview = startReview;
+window.toggleReviewAnswer = toggleReviewAnswer;
+window.moveCategory = moveCategory;
+window.renameCategory = renameCategory;
+window.deleteCategory = deleteCategory;
+window.addNewCategory = addNewCategory;
+window.exportData = exportData;
+window.importData = importData;
+window.handleOcrUpload = handleOcrUpload;
+window.applyOcrToForm = applyOcrToForm;
+window.clearOcr = clearOcr;
+window.generateAiWords = generateAiWords;
+window.toggleAiGroup = toggleAiGroup;
+window.toggleAiCheck = toggleAiCheck;
+window.saveSelectedAiWords = saveSelectedAiWords;
+
+document.addEventListener('DOMContentLoaded', async () => {
+  try { await initData(); updateAuthUI(); }
+  catch (err) { console.error('初始化失败:', err); alert('数据加载失败，请刷新重试'); }
+});
+let lastTouchEnd = 0;
+document.addEventListener('touchend', e => { const n = Date.now(); if (n - lastTouchEnd <= 300) e.preventDefault(); lastTouchEnd = n; }, { passive:false });
+</script>
+</body>
+</html>
